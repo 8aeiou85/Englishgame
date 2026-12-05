@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>英文大樓冒險 - 37層樓單字挑戰</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* 自訂字體與多鄰國風格 3D 立體按鈕 */
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #f7f7f7;
+            color: #3c3c3c;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 多鄰國經典綠色立體按鈕 */
+        .btn-duo-green {
+            background-color: #58cc02;
+            border-bottom: 4px solid #46a302;
+            color: white;
+            transition: all 0.1s ease;
+        }
+        .btn-duo-green:active:not(:disabled) {
+            border-bottom-width: 0px;
+            transform: translateY(4px);
+        }
+        .btn-duo-green:disabled {
+            background-color: #e5e5e5;
+            border-bottom-color: #cecece;
+            color: #afafaf;
+            cursor: not-allowed;
+        }
+
+        /* 多鄰國藍色立體按鈕 */
+        .btn-duo-blue {
+            background-color: #1cb0f6;
+            border-bottom: 4px solid #1899d6;
+            color: white;
+            transition: all 0.1s ease;
+        }
+        .btn-duo-blue:active:not(:disabled) {
+            border-bottom-width: 0px;
+            transform: translateY(4px);
+        }
+
+        /* 多鄰國白色/次要立體按鈕 */
+        .btn-duo-white {
+            background-color: #ffffff;
+            border: 2px solid #e5e5e5;
+            border-bottom: 4px solid #e5e5e5;
+            color: #4b4b4b;
+            transition: all 0.1s ease;
+        }
+        .btn-duo-white:active:not(:disabled) {
+            border-bottom-width: 2px;
+            transform: translateY(2px);
+        }
+
+        /* 多鄰國黃色/金色立體按鈕 */
+        .btn-duo-yellow {
+            background-color: #ffc800;
+            border-bottom: 4px solid #e5a500;
+            color: #5c3c00;
+            transition: all 0.1s ease;
+        }
+        .btn-duo-yellow:active:not(:disabled) {
+            border-bottom-width: 0px;
+            transform: translateY(4px);
+        }
+
+        /* 動畫效果 */
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 2s infinite ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+    <!-- 頂部導航列 -->
+    <header class="bg-white border-b-2 border-slate-200 sticky top-0 z-30 px-3 sm:px-4 py-3 shadow-sm">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <!-- 樓層進度顯示 -->
+            <div class="flex items-center gap-1.5 bg-amber-100 text-amber-800 px-2.5 sm:px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-base border-2 border-amber-200 shrink-0">
+                <span>🏢</span>
+                <span id="header-floor-text">第 1 / 37 樓</span>
+            </div>
+
+            <!-- 進度條 (顯示已練習樓層比例) -->
+            <div class="flex-1 bg-slate-200 h-3.5 sm:h-4 rounded-full overflow-hidden p-0.5 min-w-[50px]">
+                <div id="progress-bar" class="bg-[#58cc02] h-full rounded-full transition-all duration-500 ease-out" style="width: 3%"></div>
+            </div>
+
+            <!-- 功能按鈕區 (大樓地圖 + 語音設定) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="openMapModal()" title="查看大樓樓層" class="btn-duo-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 text-emerald-600">
+                    <span>🗺️</span>
+                    <span>大樓地圖</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" title="語音與系統設定" class="btn-duo-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 text-slate-600">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">設定</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主遊戲區 -->
+    <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5 flex flex-col justify-between">
+        
+        <!-- 三階段流程指示條 -->
+        <div class="grid grid-cols-3 gap-2 mb-4 bg-white p-2 rounded-2xl border-2 border-slate-200 shadow-sm">
+            <div id="step-tab-1" class="text-center py-1.5 px-2 rounded-xl font-black text-xs sm:text-sm transition-all bg-sky-100 text-sky-700">
+                1️⃣ 先學習
+            </div>
+            <div id="step-tab-2" class="text-center py-1.5 px-2 rounded-xl font-black text-xs sm:text-sm transition-all text-slate-400">
+                2️⃣ 跟讀練習
+            </div>
+            <div id="step-tab-3" class="text-center py-1.5 px-2 rounded-xl font-black text-xs sm:text-sm transition-all text-slate-400">
+                3️⃣ 拼寫評估
+            </div>
+        </div>
+
+        <!-- 吉祥物與對話氣泡 -->
+        <div class="flex items-start gap-3 mb-4 animate-pop">
+            <div id="mascot-avatar" class="w-14 h-14 sm:w-16 sm:h-16 bg-emerald-100 rounded-3xl border-2 border-emerald-300 flex items-center justify-center text-3xl sm:text-4xl shadow-sm shrink-0 animate-bounce-gentle">
+                🦉
+            </div>
+            <div class="relative bg-white border-2 border-slate-200 rounded-2xl p-3 sm:p-3.5 shadow-sm flex-1">
+                <!-- 氣泡小三角 -->
+                <div class="w-3 h-3 bg-white border-l-2 border-b-2 border-slate-200 transform rotate-45 absolute -left-2 top-5"></div>
+                <div class="flex items-center justify-between mb-1">
+                    <span id="floor-badge" class="text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700">
+                        1 樓學習
+                    </span>
+                    <span id="mode-badge" class="text-xs font-bold text-slate-400">
+                        階段 1/3：先學習串法與讀音
+                    </span>
+                </div>
+                <p id="mascot-message" class="text-slate-700 font-bold text-sm sm:text-base leading-snug">
+                    先來看看這一樓的英文串法，點擊喇叭聽聽看怎麼讀吧！
+                </p>
+            </div>
+        </div>
+
+        <!-- 題目卡片區 -->
+        <div id="question-card" class="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm mb-5 flex-1 flex flex-col justify-center">
+            
+            <!-- 單字提示資訊 (中文意思、例句 + 聽例句按鈕) -->
+            <div class="text-center mb-5">
+                <span id="word-pos" class="inline-block bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1 rounded-full mb-2">
+                    序數名詞
+                </span>
+                <h2 id="word-meaning" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
+                    一樓（第一層）
+                </h2>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <p id="word-example" class="text-slate-600 text-sm font-semibold">
+                        例句：The lobby is on the first floor.
+                    </p>
+                    <button type="button" id="btn-speak-example" onclick="speakExample()" title="朗讀完整例句" class="btn-duo-white px-2.5 py-1 rounded-xl font-extrabold text-xs text-sky-600 flex items-center gap-1 shrink-0">
+                        <span>🔈</span>
+                        <span>聽例句</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 單字語音播放按鈕 -->
+            <div class="flex flex-col items-center mb-5">
+                <div class="flex justify-center gap-3">
+                    <button type="button" id="btn-speak-normal" onclick="speakWord(1.0)" class="btn-duo-blue px-5 py-2.5 rounded-2xl font-extrabold flex items-center gap-2 text-base shadow-sm">
+                        <span class="text-xl">🔊</span>
+                        <span>聽標準讀音</span>
+                    </button>
+                    <button type="button" id="btn-speak-slow" onclick="speakWord(0.65)" title="慢速播放" class="btn-duo-white px-4 py-2.5 rounded-2xl font-extrabold flex items-center gap-1 text-sky-600">
+                        <span>🐢</span>
+                        <span class="text-sm">慢速</span>
+                    </button>
+                </div>
+                <!-- 語音狀態提示 (切換樓層/階段自動隱藏) -->
+                <p id="tts-status-hint" class="hidden text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg mt-2 border border-amber-200 text-center">
+                    ⚠️ 目前環境無法播放語音，可點右上角「⚙️ 設定」切換語音源，或參考音標練習！
+                </p>
+            </div>
+
+            <!-- ==================== 階段一：先學習 (看串法與讀音) ==================== -->
+            <div id="stage-learn-area" class="space-y-4 text-center">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                    <p class="text-xs font-extrabold text-emerald-600 uppercase tracking-wider mb-1">📖 英文串法記憶</p>
+                    <div id="learn-word-display" class="text-3xl sm:text-4xl font-black text-slate-800 tracking-wide mb-2 select-all">
+                        first floor
+                    </div>
+                    <p id="learn-phonetic" class="text-slate-500 font-bold text-base">
+                        /fɜːst flɔːr/
+                    </p>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-500">
+                    💡 仔細記住每個字母的排列，點擊上方喇叭聽幾次讀音，準備好就進入跟讀練習！
+                </p>
+            </div>
+
+            <!-- ==================== 階段二：跟讀練習 ==================== -->
+            <div id="stage-speak-area" class="hidden space-y-4 text-center">
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                    <p class="text-xs font-extrabold text-sky-600 uppercase tracking-wider mb-1">🗣️ 開口跟著唸</p>
+                    <div id="speaking-word-display" class="text-3xl sm:text-4xl font-black text-slate-800 tracking-wide mb-2">
+                        first floor
+                    </div>
+                    <p id="speaking-phonetic" class="text-slate-500 font-bold text-base">
+                        /fɜːst flɔːr/
+                    </p>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-500">
+                    👆 點擊喇叭聽示範，大聲跟著唸出英文，讀完後按下一步進行拼寫評估！
+                </p>
+            </div>
+
+            <!-- ==================== 階段三：拼寫評估 ==================== -->
+            <div id="stage-assess-area" class="hidden space-y-4">
+                <!-- 提示區 (錯誤多次後顯示) -->
+                <div id="hint-box" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+                    <p class="text-xs font-bold text-amber-600 mb-1">💡 拼寫小提示</p>
+                    <p id="hint-letters" class="text-xl font-black tracking-widest text-amber-800 font-mono">
+                        F _ _ _ _   F _ _ _ _
+                    </p>
+                </div>
+
+                <!-- 包進 form 裡面，確保 Android / iOS 手機虛擬鍵盤按下「前往 / 完成 / Enter」100% 觸發送出 -->
+                <form onsubmit="event.preventDefault(); checkSpelling();">
+                    <label for="spell-input" class="block text-center text-sm font-bold text-slate-500 mb-2">
+                        ✍️ 評估時間！請憑記憶輸入英文串法：
+                    </label>
+                    <input type="text" id="spell-input" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        placeholder="在這裡拼寫英文..."
+                        class="w-full text-center text-2xl sm:text-3xl font-black tracking-wider py-3 px-4 rounded-2xl border-2 border-slate-300 focus:border-sky-400 focus:outline-none bg-slate-50 text-slate-800 transition-colors"
+                        onkeydown="if(event.key === 'Enter') { event.preventDefault(); checkSpelling(); }">
+                </form>
+
+                <!-- 偷看提示 / 重新學習按鈕 -->
+                <div class="flex justify-center items-center gap-4 pt-1">
+                    <button type="button" onclick="switchStage('learn')" class="text-xs font-bold text-sky-600 hover:text-sky-800 underline">
+                        🔙 忘記了？回去看一眼串法
+                    </button>
+                    <span id="reveal-answer-container" class="hidden">
+                        <button type="button" onclick="revealAnswer()" class="text-xs font-bold text-amber-600 hover:text-amber-800 underline">
+                            💡 直接顯示正確串法
+                        </button>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部主要操作按鈕 -->
+        <div class="pb-3">
+            <!-- 階段一按鈕 -->
+            <button type="button" id="btn-stage-1" onclick="switchStage('speak')" class="btn-duo-blue w-full py-4 rounded-2xl font-black text-lg sm:text-xl tracking-wide shadow-md">
+                我記住串法了，開始跟讀 ➡️
+            </button>
+
+            <!-- 階段二按鈕 -->
+            <div id="btn-stage-2-group" class="hidden flex gap-3">
+                <button type="button" onclick="switchStage('learn')" class="btn-duo-white px-4 py-4 rounded-2xl font-black text-base">
+                    ⬅️ 返回學習
+                </button>
+                <button type="button" onclick="switchStage('assess')" class="btn-duo-green flex-1 py-4 rounded-2xl font-black text-lg sm:text-xl tracking-wide shadow-md">
+                    🗣️ 我讀好了，進入評估！
+                </button>
+            </div>
+
+            <!-- 階段三按鈕 -->
+            <button type="button" id="btn-stage-3" onclick="checkSpelling()" class="hidden btn-duo-green w-full py-4 rounded-2xl font-black text-lg sm:text-xl tracking-wide shadow-md">
+                ✅ 送出拼寫評估
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== 彈出視窗區 ==================== -->
+
+    <!-- 1. 過關 / 里程碑 / 通關慶祝視窗 -->
+    <div id="celebration-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-emerald-400 animate-pop">
+            <div id="cel-emoji" class="text-6xl sm:text-7xl mb-4 animate-bounce">🎉</div>
+            <div id="cel-badge" class="inline-block bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full mb-2">
+                樓層突破
+            </div>
+            <h3 id="cel-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
+                太棒啦 ✅！成功往上一樓！
+            </h3>
+            <p id="cel-desc" class="text-slate-600 font-bold text-base mb-6 leading-relaxed">
+                你已經掌握了這個單字，繼續向大樓頂端邁進吧！
+            </p>
+            <div class="space-y-3">
+                <button type="button" id="cel-next-btn" onclick="nextFloor()" class="btn-duo-green w-full py-3.5 rounded-2xl font-black text-lg">
+                    前往下一樓 🚀
+                </button>
+                <button type="button" id="cel-restart-btn" onclick="resetGameProgress()" class="hidden btn-duo-yellow w-full py-3.5 rounded-2xl font-black text-lg">
+                    🔄 重新從 1 樓挑戰
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 大樓地圖與自由選層視窗 (含重點複習篩選器 + 練習次數與易錯警告徽章) -->
+    <div id="map-modal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl border-2 border-slate-200 animate-pop">
+            <div class="p-4 sm:p-5 border-b-2 border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-800">🏢 英文大樓樓層表（全開放）</h3>
+                    <p class="text-xs font-bold text-slate-500">點擊任一樓層即可前往挑戰或複習</p>
+                </div>
+                <button type="button" onclick="closeMapModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 flex items-center justify-center shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 重點複習篩選器 -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b-2 border-slate-100 flex gap-1.5 sm:gap-2 overflow-x-auto">
+                <button type="button" id="filter-btn-all" onclick="setMapFilter('all')" class="px-3 py-1.5 rounded-xl font-black text-xs transition-all shrink-0 bg-sky-500 text-white shadow-sm">
+                    全部樓層 (37)
+                </button>
+                <button type="button" id="filter-btn-unpracticed" onclick="setMapFilter('unpracticed')" class="px-3 py-1.5 rounded-xl font-black text-xs transition-all shrink-0 bg-white text-slate-600 border border-slate-200">
+                    未練習 (37)
+                </button>
+                <button type="button" id="filter-btn-weak" onclick="setMapFilter('weak')" class="px-3 py-1.5 rounded-xl font-black text-xs transition-all shrink-0 bg-white text-slate-600 border border-slate-200">
+                    ⚠️ 最常拼錯 (0)
+                </button>
+            </div>
+            
+            <!-- 樓層列表 -->
+            <div id="floor-list-container" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+                <!-- 由 JS 動態生成 -->
+            </div>
+
+            <div class="p-4 border-t-2 border-slate-100 flex justify-between items-center bg-slate-50 rounded-b-3xl">
+                <button type="button" onclick="confirmResetProgress()" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-2 py-1">
+                    重置學習數據
+                </button>
+                <button type="button" onclick="closeMapModal()" class="btn-duo-blue px-6 py-2 rounded-xl font-bold text-sm">
+                    返回遊戲
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 語音與系統設定 Modal (含三語音源、預載切換、音效開關、開發者除錯面板) -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-slate-200 animate-pop">
+            <!-- 標題列 -->
+            <div class="p-5 pb-3 border-b-2 border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                    <span>⚙️</span>
+                    <span>語音與系統設定</span>
+                </h3>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 可捲動設定內容區 -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                
+                <!-- 區塊 A：語音源選擇 -->
+                <div class="space-y-2.5">
+                    <p class="text-sm font-black text-slate-700">1️⃣ 選擇語音發音源：</p>
+                    
+                    <!-- 源 1：有道美式真人語音 -->
+                    <label onclick="selectTtsSource('youdao')" id="label-source-youdao" class="flex items-start gap-3 p-3 rounded-2xl border-2 cursor-pointer transition-all">
+                        <input type="radio" name="tts-source" value="youdao" id="radio-source-youdao" class="mt-1 w-4 h-4 accent-sky-500">
+                        <div class="flex-1">
+                            <div class="font-black text-slate-800 text-xs sm:text-sm flex items-center flex-wrap gap-1.5">
+                                <span>源 1：有道美式真人語音</span>
+                                <span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-extrabold">推薦 / 穩定快速</span>
+                            </div>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                                美式真人發音介面，相容各類手機瀏覽器（超時自動切換內建備援）。
+                            </p>
+                        </div>
+                    </label>
+
+                    <!-- 源 2：Google 翻譯線上語音 -->
+                    <label onclick="selectTtsSource('google')" id="label-source-google" class="flex items-start gap-3 p-3 rounded-2xl border-2 cursor-pointer transition-all">
+                        <input type="radio" name="tts-source" value="google" id="radio-source-google" class="mt-1 w-4 h-4 accent-sky-500">
+                        <div class="flex-1">
+                            <div class="font-black text-slate-800 text-xs sm:text-sm">
+                                源 2：Google 翻譯線上語音
+                            </div>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                                Google 雲端英文語音合成（若網路受限超過 2.5 秒將自動切換內建備援）。
+                            </p>
+                        </div>
+                    </label>
+
+                    <!-- 源 3：瀏覽器內建語音 -->
+                    <label onclick="selectTtsSource('native')" id="label-source-native" class="flex items-start gap-3 p-3 rounded-2xl border-2 cursor-pointer transition-all">
+                        <input type="radio" name="tts-source" value="native" id="radio-source-native" class="mt-1 w-4 h-4 accent-sky-500">
+                        <div class="flex-1">
+                            <div class="font-black text-slate-800 text-xs sm:text-sm">
+                                源 3：瀏覽器內建語音（離線可用）
+                            </div>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                                呼叫裝置系統內建的 SpeechSynthesis 引擎發聲，無需網路流量。
+                            </p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- 區塊 B：載入模式與互動音效開關 -->
+                <div class="space-y-3 border-t-2 border-slate-100 pt-4">
+                    <p class="text-sm font-black text-slate-700">2️⃣ 載入效能與音效設定：</p>
+                    
+                    <!-- 預先載入切換 -->
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                        <div class="pr-2">
+                            <div class="font-black text-slate-800 text-xs sm:text-sm">⚡ 音檔預先載入（零延遲秒播）</div>
+                            <p class="text-[11px] text-slate-500 font-medium">開啟時進入樓層自動預載單字與例句音檔；關閉則點擊時即時載入省流量。</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="toggle-preload" onchange="togglePreloadMode(this.checked)" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#58cc02]"></div>
+                        </label>
+                    </div>
+
+                    <!-- Web Audio 合成互動音效開關 -->
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                        <div class="pr-2">
+                            <div class="font-black text-slate-800 text-xs sm:text-sm">🎵 互動答題音效（Web Audio 合成）</div>
+                            <p class="text-[11px] text-slate-500 font-medium">答對時播放清脆「叮咚」和弦，答錯時播放溫和「噗」提示音。</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="toggle-sfx" onchange="toggleSfxMode(this.checked)" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#58cc02]"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 測試發音按鈕 -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-center space-y-2">
+                    <button type="button" onclick="testTtsVoice()" class="btn-duo-blue w-full py-2.5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2">
+                        <span>🔊</span>
+                        <span>測試語音播放（目前樓層單字）</span>
+                    </button>
+                    <p id="settings-test-status" class="text-xs font-bold text-slate-500">
+                        點擊上方按鈕即可即時測試目前語音源的發音效果
+                    </p>
+                </div>
+
+                <!-- 區塊 C：隱藏式開發者除錯模式開關 -->
+                <div class="border-t-2 border-slate-100 pt-3">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-xs font-bold text-slate-400">🛠️ 顯示開發者除錯面板</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-debug" onchange="toggleDebugPanel(this.checked)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-600"></div>
+                        </label>
+                    </div>
+
+                    <!-- 開發者除錯面板內容 (預設隱藏) -->
+                    <div id="debug-panel" class="hidden mt-3 bg-slate-900 text-slate-200 rounded-2xl p-3.5 text-xs space-y-3 font-mono border border-slate-700">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                            <span class="font-bold text-emerald-400">🛠️ Debug Console</span>
+                            <button type="button" onclick="refreshDebugVoices()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-0.5 rounded border border-slate-600 text-[11px]">
+                                🔄 重新掃描語音包
+                            </button>
+                        </div>
+
+                        <!-- 1. 語音引擎清單檢視器 -->
+                        <div>
+                            <p class="text-slate-400 font-bold mb-1">📋 系統內建語音包清單 (getVoices)：</p>
+                            <div id="debug-voices-list" class="bg-slate-950 rounded-xl p-2 max-h-28 overflow-y-auto text-[11px] text-amber-300 space-y-0.5 border border-slate-800">
+                                尚未掃描...
+                            </div>
+                        </div>
+
+                        <!-- 2. 即時語音狀態日誌 (最近 5 條) -->
+                        <div>
+                            <p class="text-slate-400 font-bold mb-1">⏱️ 即時語音執行日誌 (最近 5 筆)：</p>
+                            <div id="debug-logs-list" class="bg-slate-950 rounded-xl p-2 max-h-32 overflow-y-auto text-[11px] text-emerald-300 space-y-1 border border-slate-800">
+                                <div class="text-slate-500">尚無語音播放紀錄...</div>
+                            </div>
+                        </div>
+
+                        <!-- 3. 一鍵清除測試資料按鈕 -->
+                        <div class="pt-1">
+                            <button type="button" onclick="hardResetAllData()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow">
+                                🧨 清除所有本地儲存並重新整理
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 底部完成按鈕 -->
+            <div class="p-4 border-t-2 border-slate-100 shrink-0 bg-slate-50 rounded-b-3xl">
+                <button type="button" onclick="closeSettingsModal()" class="btn-duo-green w-full py-3 rounded-2xl font-black text-base">
+                    完成設定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 自訂確認對話框 (取代原生 confirm/alert) -->
+    <div id="custom-dialog" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl border-2 border-slate-200 animate-pop">
+            <div class="text-4xl mb-3">🤔</div>
+            <h4 id="dialog-title" class="text-lg font-black text-slate-800 mb-2">確定要重置紀錄嗎？</h4>
+            <p id="dialog-desc" class="text-sm font-medium text-slate-500 mb-6">這將會清除所有樓層的練習與錯誤統計，並回到 1 樓喔。</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeCustomDialog()" class="btn-duo-white flex-1 py-2.5 rounded-xl font-bold text-sm">
+                    取消
+                </button>
+                <button type="button" id="dialog-confirm-btn" class="btn-duo-yellow flex-1 py-2.5 rounded-xl font-bold text-sm">
+                    確定執行
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 1. 內建 37 層樓序數單字庫：從 1 樓 (first floor) 到 37 樓 (thirty-seventh floor)
+         */
+        const DEFAULT_WORDS = [
+            { floor: 1, word: "first floor", phonetic: "/fɜːst flɔːr/", pos: "序數名詞", meaning: "一樓（第一層）", example: "The lobby is on the _____." },
+            { floor: 2, word: "second floor", phonetic: "/ˈsek.ənd flɔːr/", pos: "序數名詞", meaning: "二樓（第二層）", example: "My classroom is on the _____." },
+            { floor: 3, word: "third floor", phonetic: "/θɜːd flɔːr/", pos: "序數名詞", meaning: "三樓（第三層）", example: "Please take the stairs to the _____." },
+            { floor: 4, word: "fourth floor", phonetic: "/fɔːθ flɔːr/", pos: "序數名詞", meaning: "四樓（第四層）", example: "The library is on the _____." },
+            { floor: 5, word: "fifth floor", phonetic: "/fɪfθ flɔːr/", pos: "序數名詞", meaning: "五樓（第五層）", example: "We reached the _____ milestone!" },
+            { floor: 6, word: "sixth floor", phonetic: "/sɪksθ flɔːr/", pos: "序數名詞", meaning: "六樓（第六層）", example: "His office is on the _____." },
+            { floor: 7, word: "seventh floor", phonetic: "/ˈsev.ənθ flɔːr/", pos: "序數名詞", meaning: "七樓（第七層）", example: "The elevator stopped at the _____." },
+            { floor: 8, word: "eighth floor", phonetic: "/eɪtθ flɔːr/", pos: "序數名詞", meaning: "八樓（第八層）", example: "She lives on the _____." },
+            { floor: 9, word: "ninth floor", phonetic: "/naɪnθ flɔːr/", pos: "序數名詞", meaning: "九樓（第九層）", example: "Press button nine for the _____." },
+            { floor: 10, word: "tenth floor", phonetic: "/tenθ flɔːr/", pos: "序數名詞", meaning: "十樓（第十層）", example: "Great job climbing to the _____!" },
+            { floor: 11, word: "eleventh floor", phonetic: "/ɪˈlev.ənθ flɔːr/", pos: "序數名詞", meaning: "十一樓（第十一層）", example: "The meeting room is on the _____." },
+            { floor: 12, word: "twelfth floor", phonetic: "/twelfθ flɔːr/", pos: "序數名詞", meaning: "十二樓（第十二層）", example: "Look at the view from the _____." },
+            { floor: 13, word: "thirteenth floor", phonetic: "/ˌθɜːˈtiːnθ flɔːr/", pos: "序數名詞", meaning: "十三樓（第十三層）", example: "We are now on the _____." },
+            { floor: 14, word: "fourteenth floor", phonetic: "/ˌfɔːˈtiːnθ flɔːr/", pos: "序數名詞", meaning: "十四樓（第十四層）", example: "The art studio is on the _____." },
+            { floor: 15, word: "fifteenth floor", phonetic: "/ˌfɪfˈtiːnθ flɔːr/", pos: "序數名詞", meaning: "十五樓（第十五層）", example: "Walk up to the _____." },
+            { floor: 16, word: "sixteenth floor", phonetic: "/ˌsɪkˈstiːnθ flɔːr/", pos: "序數名詞", meaning: "十六樓（第十六層）", example: "Their apartment is on the _____." },
+            { floor: 17, word: "seventeenth floor", phonetic: "/ˌsev.ənˈtiːnθ flɔːr/", pos: "序數名詞", meaning: "十七樓（第十七層）", example: "The gym is located on the _____." },
+            { floor: 18, word: "eighteenth floor", phonetic: "/ˌeɪˈtiːnθ flɔːr/", pos: "序數名詞", meaning: "十八樓（第十八層）", example: "Take the lift to the _____." },
+            { floor: 19, word: "nineteenth floor", phonetic: "/ˌnaɪnˈtiːnθ flɔːr/", pos: "序數名詞", meaning: "十九樓（第十九層）", example: "Almost at twenty! This is the _____." },
+            { floor: 20, word: "twentieth floor", phonetic: "/ˈtwen.ti.əθ flɔːr/", pos: "序數名詞", meaning: "二十樓（第二十層）", example: "Awesome! You arrived at the _____!" },
+            { floor: 21, word: "twenty-first floor", phonetic: "/ˌtwen.tiˈfɜːst flɔːr/", pos: "序數名詞", meaning: "二十一樓（第二十一層）", example: "Welcome to the _____." },
+            { floor: 22, word: "twenty-second floor", phonetic: "/ˌtwen.tiˈsek.ənd flɔːr/", pos: "序數名詞", meaning: "二十二樓（第二十二層）", example: "The café is on the _____." },
+            { floor: 23, word: "twenty-third floor", phonetic: "/ˌtwen.tiˈθɜːd flɔːr/", pos: "序數名詞", meaning: "二十三樓（第二十三層）", example: "He works on the _____." },
+            { floor: 24, word: "twenty-fourth floor", phonetic: "/ˌtwen.tiˈfɔːθ flɔːr/", pos: "序數名詞", meaning: "二十四樓（第二十四層）", example: "The clouds look close from the _____." },
+            { floor: 25, word: "twenty-fifth floor", phonetic: "/ˌtwen.tiˈfɪfθ flɔːr/", pos: "序數名詞", meaning: "二十五樓（第二十五層）", example: "We are climbing past the _____." },
+            { floor: 26, word: "twenty-sixth floor", phonetic: "/ˌtwen.tiˈsɪksθ flɔːr/", pos: "序數名詞", meaning: "二十六樓（第二十六層）", example: "Turn left on the _____." },
+            { floor: 27, word: "twenty-seventh floor", phonetic: "/ˌtwen.tiˈsev.ənθ flɔːr/", pos: "序數名詞", meaning: "二十七樓（第二十七層）", example: "The music room is on the _____." },
+            { floor: 28, word: "twenty-eighth floor", phonetic: "/ˌtwen.tiˈeɪtθ flɔːr/", pos: "序數名詞", meaning: "二十八樓（第二十八層）", example: "You can see the whole city from the _____." },
+            { floor: 29, word: "twenty-ninth floor", phonetic: "/ˌtwen.tiˈnaɪnθ flɔːr/", pos: "序數名詞", meaning: "二十九樓（第二十九層）", example: "One more step to thirty from the _____." },
+            { floor: 30, word: "thirtieth floor", phonetic: "/ˈθɜː.ti.əθ flɔːr/", pos: "序數名詞", meaning: "三十樓（第三十層）", example: "Incredible! You reached the _____!" },
+            { floor: 31, word: "thirty-first floor", phonetic: "/ˌθɜː.tiˈfɜːst flɔːr/", pos: "序數名詞", meaning: "三十一樓（第三十一層）", example: "Keep going! Now on the _____." },
+            { floor: 32, word: "thirty-second floor", phonetic: "/ˌθɜː.tiˈsek.ənd flɔːr/", pos: "序數名詞", meaning: "三十二樓（第三十二層）", example: "The sky lounge is on the _____." },
+            { floor: 33, word: "thirty-third floor", phonetic: "/ˌθɜː.tiˈθɜːd flɔːr/", pos: "序數名詞", meaning: "三十三樓（第三十三層）", example: "We are high up on the _____." },
+            { floor: 34, word: "thirty-fourth floor", phonetic: "/ˌθɜː.tiˈfɔːθ flɔːr/", pos: "序數名詞", meaning: "三十四樓（第三十四層）", example: "Only three floors left after the _____." },
+            { floor: 35, word: "thirty-fifth floor", phonetic: "/ˌθɜː.tiˈfɪfθ flɔːr/", pos: "序數名詞", meaning: "三十五樓（第三十五層）", example: "You are standing on the _____." },
+            { floor: 36, word: "thirty-sixth floor", phonetic: "/ˌθɜː.tiˈsɪksθ flɔːr/", pos: "序數名詞", meaning: "三十六樓（第三十六層）", example: "Almost at the top! This is the _____." },
+            { floor: 37, word: "thirty-seventh floor", phonetic: "/ˌθɜː.tiˈsev.ənθ flɔːr/", pos: "序數名詞", meaning: "三十七樓（頂樓）", example: "Victory! You conquered the _____!" }
+        ];
+
+        /**
+         * 2. 遊戲狀態與本地儲存管理
+         */
+        const STORAGE_KEY = 'english_tower_adventure_v5';
+
+        let gameState = {
+            activeFloor: 1,          // 目前所在樓層 (1 ~ 37)
+            practiceCounts: {},      // 各樓層成功練習次數 { 1: 3, ... }
+            wrongCounts: {},         // 各樓層拼寫答錯次數 { 1: 2, ... }
+            ttsSource: 'youdao',     // 語音源：'youdao' (源1) | 'google' (源2) | 'native' (源3)
+            preloadEnabled: true,    // 預先載入模式開關 (預設開啟)
+            sfxEnabled: true,        // Web Audio 合成互動音效開關 (預設開啟)
+            debugEnabled: false,     // 開發者除錯面板顯示開關 (預設關閉)
+            words: [],               // 37 層單字資料
+            wrongAttempts: 0,        // 當前題目連續答錯次數
+            currentStage: 'learn',   // 三階段：'learn' | 'speak' | 'assess'
+            mapFilter: 'all'         // 大樓地圖篩選器：'all' | 'unpracticed' | 'weak'
+        };
+
+        // 音訊與除錯運行時變數
+        const audioPreloadCache = new Map(); // 快取已預載的 Audio 物件，key: `${source}:${text}`
+        const debugLogs = [];                // 儲存最近 5 條語音執行紀錄
+        let currentAudio = null;             // 目前正在播放的 HTML5 Audio 實例
+        let activeFallbackTimer = null;      // 2.5 秒線上超時偵測計時器
+        let nativeTtsTimer = null;           // 內建語音防吞音延遲計時器
+        let availableVoices = [];          // 系統內建語音列表
+        let sharedAudioCtx = null;           // Web Audio API Context
+
+        function initGame() {
+            initNativeVoices();
+            loadProgress();
+            updateSettingsUI();
+            renderFloor(gameState.activeFloor);
+        }
+
+        function initNativeVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const loadVoices = () => {
+                availableVoices = window.speechSynthesis.getVoices() || [];
+                if (gameState.debugEnabled) {
+                    refreshDebugVoices();
+                }
+            };
+            loadVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    gameState.activeFloor = parsed.activeFloor || 1;
+                    gameState.practiceCounts = parsed.practiceCounts || {};
+                    gameState.wrongCounts = parsed.wrongCounts || {};
+                    gameState.ttsSource = parsed.ttsSource || 'youdao';
+                    gameState.preloadEnabled = parsed.preloadEnabled !== undefined ? parsed.preloadEnabled : true;
+                    gameState.sfxEnabled = parsed.sfxEnabled !== undefined ? parsed.sfxEnabled : true;
+                    gameState.debugEnabled = parsed.debugEnabled !== undefined ? parsed.debugEnabled : false;
+                }
+            } catch (e) {
+                console.error("讀取進度失敗，使用預設值", e);
+            }
+            gameState.words = JSON.parse(JSON.stringify(DEFAULT_WORDS));
+        }
+
+        function saveProgress() {
+            try {
+                const dataToSave = {
+                    activeFloor: gameState.activeFloor,
+                    practiceCounts: gameState.practiceCounts,
+                    wrongCounts: gameState.wrongCounts,
+                    ttsSource: gameState.ttsSource,
+                    preloadEnabled: gameState.preloadEnabled,
+                    sfxEnabled: gameState.sfxEnabled,
+                    debugEnabled: gameState.debugEnabled
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+            } catch (e) {
+                console.error("儲存進度失敗", e);
+            }
+        }
+
+        /**
+         * 3. 渲染指定樓層與預先載入音檔
+         */
+        function renderFloor(floorNum) {
+            gameState.activeFloor = floorNum;
+            gameState.wrongAttempts = 0;
+            saveProgress();
+
+            // 切換樓層時自動隱藏殘留提示
+            hideTtsHint();
+
+            // 更新頂部導航列資訊
+            document.getElementById('header-floor-text').textContent = `第 ${floorNum} / 37 樓`;
+            const practicedFloorsCount = Object.keys(gameState.practiceCounts).filter(k => gameState.practiceCounts[k] > 0).length;
+            const progressPercent = Math.round((practicedFloorsCount / 37) * 100);
+            document.getElementById('progress-bar').style.width = `${Math.max(3, progressPercent)}%`;
+
+            // 更新樓層徽章 (顯示練習次數)
+            const count = gameState.practiceCounts[floorNum] || 0;
+            const floorBadge = document.getElementById('floor-badge');
+            if (count > 0) {
+                floorBadge.textContent = `${floorNum} 樓 (已練習 ${count} 次)`;
+                floorBadge.className = "text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700";
+            } else {
+                floorBadge.textContent = `${floorNum} 樓挑戰`;
+                floorBadge.className = "text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700";
+            }
+
+            // 若開啟「預先載入模式」，立即在背景預載該樓層「單字」與「完整例句」音檔
+            if (gameState.preloadEnabled && gameState.ttsSource !== 'native') {
+                preloadFloorAudio(floorNum);
+            }
+
+            // 進入該樓層第一步：先學習
+            switchStage('learn');
+        }
+
+        // 背景預載指定樓層的單字與完整例句音檔
+        function preloadFloorAudio(floorNum) {
+            const wordObj = gameState.words.find(w => w.floor === floorNum);
+            if (!wordObj) return;
+            const fullSentence = wordObj.example.replace('_____', wordObj.word);
+            
+            preloadSingleText(wordObj.word, gameState.ttsSource);
+            preloadSingleText(fullSentence, gameState.ttsSource);
+        }
+
+        function preloadSingleText(text, source) {
+            if (source === 'native') return;
+            const cacheKey = `${source}:${text}`;
+            if (audioPreloadCache.has(cacheKey)) return;
+
+            const url = getOnlineTtsUrl(text, source);
+            const audio = new Audio();
+            audio.preload = 'auto';
+            audio.src = url;
+            
+            const entry = {
+                audio: audio,
+                ready: false,
+                failed: false
+            };
+
+            audio.addEventListener('canplaythrough', () => {
+                entry.ready = true;
+            }, { once: true });
+
+            audio.addEventListener('error', () => {
+                entry.failed = true;
+            }, { once: true });
+
+            try {
+                audio.load();
+                audioPreloadCache.set(cacheKey, entry);
+            } catch (e) {
+                entry.failed = true;
+            }
+        }
+
+        /**
+         * 4. 三階段學習流程切換 ('learn' -> 'speak' -> 'assess')
+         */
+        function switchStage(stage) {
+            gameState.currentStage = stage;
+            const wordObj = gameState.words.find(w => w.floor === gameState.activeFloor) || gameState.words[0];
+
+            // 切換階段時自動隱藏 #tts-status-hint
+            hideTtsHint();
+
+            // 更新三階段頂部指示燈
+            const tab1 = document.getElementById('step-tab-1');
+            const tab2 = document.getElementById('step-tab-2');
+            const tab3 = document.getElementById('step-tab-3');
+            
+            const activeTabClass = "text-center py-1.5 px-2 rounded-xl font-black text-xs sm:text-sm transition-all bg-sky-100 text-sky-700 border border-sky-300";
+            const doneTabClass = "text-center py-1.5 px-2 rounded-xl font-black text-xs sm:text-sm transition-all bg-emerald-50 text-emerald-600";
+            const inactiveTabClass = "text-center py-1.5 px-2 rounded-xl font-black text-xs sm:text-sm transition-all text-slate-400";
+
+            tab1.className = stage === 'learn' ? activeTabClass : doneTabClass;
+            tab2.className = stage === 'speak' ? activeTabClass : (stage === 'assess' ? doneTabClass : inactiveTabClass);
+            tab3.className = stage === 'assess' ? activeTabClass : inactiveTabClass;
+
+            // 更新單字基本資訊與完整例句按鈕狀態
+            document.getElementById('word-pos').textContent = wordObj.pos;
+            document.getElementById('word-meaning').textContent = wordObj.meaning;
+            const btnSpeakExample = document.getElementById('btn-speak-example');
+
+            // 隱藏所有階段區塊與按鈕
+            document.getElementById('stage-learn-area').classList.add('hidden');
+            document.getElementById('stage-speak-area').classList.add('hidden');
+            document.getElementById('stage-assess-area').classList.add('hidden');
+            document.getElementById('btn-stage-1').classList.add('hidden');
+            document.getElementById('btn-stage-2-group').classList.add('hidden');
+            document.getElementById('btn-stage-3').classList.add('hidden');
+
+            const mascotAvatar = document.getElementById('mascot-avatar');
+            const mascotMsg = document.getElementById('mascot-message');
+
+            if (stage === 'learn') {
+                // 【階段一：先學習】
+                document.getElementById('mode-badge').textContent = "階段 1/3：先學習串法與讀音";
+                document.getElementById('word-example').textContent = `例句：${wordObj.example.replace('_____', wordObj.word)}`;
+                btnSpeakExample.classList.remove('hidden');
+
+                document.getElementById('learn-word-display').textContent = wordObj.word;
+                document.getElementById('learn-phonetic').textContent = wordObj.phonetic;
+
+                document.getElementById('stage-learn-area').classList.remove('hidden');
+                document.getElementById('btn-stage-1').classList.remove('hidden');
+
+                mascotAvatar.textContent = "🦉";
+                mascotMsg.textContent = gameState.activeFloor === 1 
+                    ? "我們先從 1 樓開始！先看清楚「first floor」的串法，再按喇叭聽讀音吧！"
+                    : `先來學習第 ${gameState.activeFloor} 樓的串法與讀音，也可以點「聽例句」聽完整句子喔！`;
+
+            } else if (stage === 'speak') {
+                // 【階段二：跟讀練習】
+                document.getElementById('mode-badge').textContent = "階段 2/3：跟讀練習";
+                document.getElementById('word-example').textContent = `例句：${wordObj.example.replace('_____', wordObj.word)}`;
+                btnSpeakExample.classList.remove('hidden');
+
+                document.getElementById('speaking-word-display').textContent = wordObj.word;
+                document.getElementById('speaking-phonetic').textContent = wordObj.phonetic;
+
+                document.getElementById('stage-speak-area').classList.remove('hidden');
+                document.getElementById('btn-stage-2-group').classList.remove('hidden');
+
+                mascotAvatar.textContent = "🦜";
+                mascotMsg.textContent = "仔細聽示範讀音，跟著大聲唸出來，讀完按按鈕進入評估！";
+                
+                speakWord(1.0, true);
+
+            } else if (stage === 'assess') {
+                // 【階段三：拼寫評估】隱藏完整例句與聽例句按鈕避免直接劇透答案
+                document.getElementById('mode-badge').textContent = "階段 3/3：拼寫評估";
+                document.getElementById('word-example').textContent = `例句：${wordObj.example}`;
+                btnSpeakExample.classList.add('hidden');
+
+                document.getElementById('hint-box').classList.add('hidden');
+                document.getElementById('reveal-answer-container').classList.add('hidden');
+                const spellInput = document.getElementById('spell-input');
+                spellInput.value = '';
+                spellInput.classList.remove('border-rose-400', 'bg-rose-50', 'border-emerald-400', 'bg-emerald-50');
+
+                document.getElementById('stage-assess-area').classList.remove('hidden');
+                document.getElementById('btn-stage-3').classList.remove('hidden');
+
+                mascotAvatar.textContent = "🎓";
+                mascotMsg.textContent = `現在開始評估！請憑剛才學到的記憶，拼出第 ${gameState.activeFloor} 樓的英文吧！`;
+
+                if (window.innerWidth > 768) {
+                    setTimeout(() => spellInput.focus(), 100);
+                }
+            }
+        }
+
+        /**
+         * 5. 多語音源播放核心 (有道 / Google 翻譯 / 內建語音 + 預載快取 + 2.5秒超時自動備援)
+         */
+        function getOnlineTtsUrl(text, source) {
+            const encoded = encodeURIComponent(text);
+            if (source === 'google') {
+                return `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en-US&q=${encoded}`;
+            }
+            // 預設 source === 'youdao'
+            return `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`;
+        }
+
+        function getSourceLabel(source) {
+            if (source === 'youdao') return '源1-有道';
+            if (source === 'google') return '源2-Google';
+            return '源3-內建';
+        }
+
+        function hideTtsHint() {
+            const ttsHint = document.getElementById('tts-status-hint');
+            if (ttsHint) ttsHint.classList.add('hidden');
+        }
+
+        function stopAllAudio() {
+            if (activeFallbackTimer) {
+                clearTimeout(activeFallbackTimer);
+                activeFallbackTimer = null;
+            }
+            if (nativeTtsTimer) {
+                clearTimeout(nativeTtsTimer);
+                nativeTtsTimer = null;
+            }
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                } catch (e) {}
+                currentAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (e) {}
+            }
+            resetSpeakButtonsUI();
+        }
+
+        function setButtonVisualActive(btnId, isActive) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            if (isActive) {
+                btn.classList.add('scale-95', 'ring-2', 'ring-sky-300');
+            } else {
+                btn.classList.remove('scale-95', 'ring-2', 'ring-sky-300');
+            }
+        }
+
+        function resetSpeakButtonsUI() {
+            setButtonVisualActive('btn-speak-normal', false);
+            setButtonVisualActive('btn-speak-slow', false);
+            setButtonVisualActive('btn-speak-example', false);
+        }
+
+        // 朗讀目前樓層單字
+        function speakWord(rate = 1.0, isAuto = false, onStatusCallback = null) {
+            const wordObj = gameState.words.find(w => w.floor === gameState.activeFloor) || gameState.words[0];
+            if (!wordObj) return;
+            const btnId = rate < 1 ? 'btn-speak-slow' : 'btn-speak-normal';
+            playTextSpeech(wordObj.word, rate, isAuto, btnId, onStatusCallback);
+        }
+
+        // 朗讀目前樓層完整例句
+        function speakExample() {
+            const wordObj = gameState.words.find(w => w.floor === gameState.activeFloor) || gameState.words[0];
+            if (!wordObj) return;
+            const fullSentence = wordObj.example.replace('_____', wordObj.word);
+            playTextSpeech(fullSentence, 1.0, false, 'btn-speak-example', null);
+        }
+
+        // 統一語音排程入口
+        function playTextSpeech(text, rate, isAuto, activeBtnId, onStatusCallback) {
+            stopAllAudio();
+            const startTime = performance.now();
+            const source = gameState.ttsSource;
+
+            if (source === 'native') {
+                playNativeTTS(text, rate, isAuto, activeBtnId, startTime, false, onStatusCallback);
+            } else {
+                playOnlineTTSWithTimeout(text, source, rate, isAuto, activeBtnId, startTime, onStatusCallback);
+            }
+        }
+
+        // 播放線上 TTS (支援預載快取與 2.5 秒超時自動無縫切換內建備援)
+        function playOnlineTTSWithTimeout(text, source, rate, isAuto, activeBtnId, startTime, onStatusCallback) {
+            const cacheKey = `${source}:${text}`;
+            const cachedEntry = gameState.preloadEnabled ? audioPreloadCache.get(cacheKey) : null;
+            const isPreloadedReady = Boolean(cachedEntry && cachedEntry.ready && !cachedEntry.failed);
+
+            let audio;
+            if (isPreloadedReady) {
+                audio = cachedEntry.audio;
+                audio.currentTime = 0;
+            } else {
+                audio = new Audio(getOnlineTtsUrl(text, source));
+            }
+
+            currentAudio = audio;
+            audio.playbackRate = rate;
+
+            let isSettled = false;
+            const sourceTag = `${getSourceLabel(source)}${isPreloadedReady ? '-預載' : '-即時'}`;
+
+            // 2.5 秒載入超時偵測：若超過 2.5 秒仍未開始播放，自動切換為瀏覽器內建語音
+            activeFallbackTimer = setTimeout(() => {
+                if (isSettled || currentAudio !== audio) return;
+                isSettled = true;
+                try { audio.pause(); } catch (e) {}
+                setButtonVisualActive(activeBtnId, false);
+                addDebugLog(`[${sourceTag}] 載入超時 (>2.5s) -> 切換內建語音`);
+                playNativeTTS(text, rate, isAuto, activeBtnId, performance.now(), true, onStatusCallback);
+            }, 2500);
+
+            audio.onplaying = () => {
+                if (isSettled || currentAudio !== audio) return;
+                isSettled = true;
+                clearTimeout(activeFallbackTimer);
+                hideTtsHint();
+                setButtonVisualActive(activeBtnId, true);
+
+                const elapsed = Math.round(performance.now() - startTime);
+                addDebugLog(`[${sourceTag}] 播放成功 (耗時 ${elapsed}ms)`);
+                if (onStatusCallback) onStatusCallback(true, `${sourceTag} 播放成功 (${elapsed}ms)`);
+            };
+
+            audio.onended = () => {
+                if (currentAudio === audio) {
+                    setButtonVisualActive(activeBtnId, false);
+                }
+            };
+
+            audio.onerror = () => {
+                if (isSettled || currentAudio !== audio) return;
+                isSettled = true;
+                clearTimeout(activeFallbackTimer);
+                setButtonVisualActive(activeBtnId, false);
+                // 若快取的音檔發生錯誤，將其標記失效
+                if (cachedEntry) cachedEntry.failed = true;
+
+                addDebugLog(`[${sourceTag}] 載入失敗 -> 切換內建語音`);
+                playNativeTTS(text, rate, isAuto, activeBtnId, performance.now(), true, onStatusCallback);
+            };
+
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch((err) => {
+                    if (isSettled || currentAudio !== audio) return;
+                    clearTimeout(activeFallbackTimer);
+                    setButtonVisualActive(activeBtnId, false);
+
+                    // 瀏覽器自動播放政策阻擋 (非網路故障)，靜默等待手動點擊
+                    if (isAuto && err && err.name === 'NotAllowedError') {
+                        isSettled = true;
+                        addDebugLog(`[${sourceTag}] 自動播放受瀏覽器策略限制`);
+                        return;
+                    }
+
+                    isSettled = true;
+                    addDebugLog(`[${sourceTag}] 播放受阻 (${err.name}) -> 切換內建語音`);
+                    playNativeTTS(text, rate, isAuto, activeBtnId, performance.now(), true, onStatusCallback);
+                });
+            }
+        }
+
+        // 播放瀏覽器內建 speechSynthesis (含 80ms 延遲防吞音與 interrupted/canceled 過濾)
+        function playNativeTTS(text, rate, isAuto, activeBtnId, startTime, isFallback, onStatusCallback) {
+            const ttsHint = document.getElementById('tts-status-hint');
+            const tag = isFallback ? '內建備援' : '源3-內建';
+
+            if (!('speechSynthesis' in window)) {
+                addDebugLog(`[${tag}] 瀏覽器不支援 speechSynthesis`);
+                if (!isAuto && ttsHint) ttsHint.classList.remove('hidden');
+                if (onStatusCallback) onStatusCallback(false, "瀏覽器不支援內建語音功能");
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
+                nativeTtsTimer = setTimeout(() => {
+                    try {
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        utterance.lang = 'en-US';
+                        utterance.rate = rate;
+                        utterance.volume = 1.0;
+
+                        const voices = window.speechSynthesis.getVoices();
+                        if (voices && voices.length > 0) {
+                            availableVoices = voices;
+                        }
+
+                        const localEnVoice = availableVoices.find(v => v.lang === 'en-US' && v.localService);
+                        if (localEnVoice) {
+                            utterance.voice = localEnVoice;
+                        }
+
+                        utterance.onstart = () => {
+                            hideTtsHint();
+                            setButtonVisualActive(activeBtnId, true);
+                            const elapsed = Math.round(performance.now() - startTime);
+                            addDebugLog(`[${tag}] 播放成功 (耗時 ${elapsed}ms)`);
+                            if (onStatusCallback) onStatusCallback(true, `${tag} 播放成功 (${elapsed}ms)`);
+                        };
+
+                        utterance.onend = () => {
+                            setButtonVisualActive(activeBtnId, false);
+                        };
+
+                        utterance.onerror = (e) => {
+                            setButtonVisualActive(activeBtnId, false);
+                            // 排除快速連點或取消產生的 interrupted 與 canceled 錯誤代碼
+                            const ignoredErrors = ['interrupted', 'canceled', 'not-allowed'];
+                            if (e && ignoredErrors.includes(e.error)) {
+                                return;
+                            }
+                            addDebugLog(`[${tag}] 播放異常 (${e ? e.error : 'unknown'})`);
+                            if (!isAuto && ttsHint) ttsHint.classList.remove('hidden');
+                            if (onStatusCallback) onStatusCallback(false, `內建語音失敗 (${e ? e.error : '未知錯誤'})`);
+                        };
+
+                        window.speechSynthesis.speak(utterance);
+                        setTimeout(() => setButtonVisualActive(activeBtnId, false), 3000);
+                    } catch (innerErr) {
+                        addDebugLog(`[${tag}] 執行例外`);
+                        if (!isAuto && ttsHint) ttsHint.classList.remove('hidden');
+                    }
+                }, 80);
+            } catch (err) {
+                if (!isAuto && ttsHint) ttsHint.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * 6. Web Audio API 合成互動音效 (無需外部音檔)
+         */
+        function getAudioContext() {
+            if (!sharedAudioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    sharedAudioCtx = new AudioCtx();
+                }
+            }
+            if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume().catch(() => {});
+            }
+            return sharedAudioCtx;
+        }
+
+        // 答對成功音效：輕快上揚的「叮咚」雙音階和弦音效
+        function playSuccessChime() {
+            if (!gameState.sfxEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            // 第一音 (C5: 523.25Hz) -> 第二音 (E5: 659.25Hz + G5: 783.99Hz 和弦)
+            const notes = [
+                { freq: 523.25, start: 0, duration: 0.14, gain: 0.18 },
+                { freq: 659.25, start: 0.11, duration: 0.32, gain: 0.2 },
+                { freq: 783.99, start: 0.11, duration: 0.32, gain: 0.14 }
+            ];
+
+            notes.forEach(n => {
+                const osc = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+                gainNode.gain.setValueAtTime(0.001, now + n.start);
+                gainNode.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.duration);
+
+                osc.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                osc.start(now + n.start);
+                osc.stop(now + n.start + n.duration + 0.02);
+            });
+        }
+
+        // 答錯提示音效：溫和低沉的「噗」提示音
+        function playErrorBoop() {
+            if (!gameState.sfxEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+
+            gainNode.gain.setValueAtTime(0.001, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+            osc.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.26);
+        }
+
+        /**
+         * 7. 設定彈窗與開發者除錯模式邏輯
+         */
+        function openSettingsModal() {
+            updateSettingsUI();
+            document.getElementById('settings-test-status').textContent = "點擊上方按鈕即可即時測試目前語音源的發音效果";
+            document.getElementById('settings-test-status').className = "text-xs font-bold text-slate-500";
+            if (gameState.debugEnabled) {
+                refreshDebugVoices();
+                renderDebugLogs();
+            }
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function selectTtsSource(source) {
+            gameState.ttsSource = source;
+            saveProgress();
+            updateSettingsUI();
+            hideTtsHint();
+            if (gameState.preloadEnabled && source !== 'native') {
+                preloadFloorAudio(gameState.activeFloor);
+            }
+        }
+
+        function togglePreloadMode(checked) {
+            gameState.preloadEnabled = checked;
+            saveProgress();
+            if (checked && gameState.ttsSource !== 'native') {
+                preloadFloorAudio(gameState.activeFloor);
+            }
+        }
+
+        function toggleSfxMode(checked) {
+            gameState.sfxEnabled = checked;
+            saveProgress();
+            if (checked) playSuccessChime();
+        }
+
+        function toggleDebugPanel(checked) {
+            gameState.debugEnabled = checked;
+            saveProgress();
+            const panel = document.getElementById('debug-panel');
+            if (checked) {
+                panel.classList.remove('hidden');
+                refreshDebugVoices();
+                renderDebugLogs();
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function updateSettingsUI() {
+            const sources = ['youdao', 'google', 'native'];
+            const activeCard = "flex items-start gap-3 p-3 rounded-2xl border-2 border-sky-400 bg-sky-50 cursor-pointer transition-all";
+            const normalCard = "flex items-start gap-3 p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition-all";
+
+            sources.forEach(src => {
+                const isSelected = gameState.ttsSource === src;
+                const radio = document.getElementById(`radio-source-${src}`);
+                const label = document.getElementById(`label-source-${src}`);
+                if (radio) radio.checked = isSelected;
+                if (label) label.className = isSelected ? activeCard : normalCard;
+            });
+
+            document.getElementById('toggle-preload').checked = gameState.preloadEnabled;
+            document.getElementById('toggle-sfx').checked = gameState.sfxEnabled;
+            document.getElementById('toggle-debug').checked = gameState.debugEnabled;
+
+            const debugPanel = document.getElementById('debug-panel');
+            if (gameState.debugEnabled) {
+                debugPanel.classList.remove('hidden');
+            } else {
+                debugPanel.classList.add('hidden');
+            }
+        }
+
+        function testTtsVoice() {
+            const statusEl = document.getElementById('settings-test-status');
+            statusEl.textContent = "⏳ 正在嘗試播放測試語音...";
+            statusEl.className = "text-xs font-bold text-sky-600";
+
+            speakWord(1.0, false, (success, msg) => {
+                statusEl.textContent = success ? `✅ ${msg}` : `⚠️ ${msg}`;
+                statusEl.className = success ? "text-xs font-bold text-emerald-600" : "text-xs font-bold text-amber-600";
+            });
+        }
+
+        // 開發者除錯：語音引擎清單檢視器
+        function refreshDebugVoices() {
+            const listEl = document.getElementById('debug-voices-list');
+            if (!listEl) return;
+
+            if (!('speechSynthesis' in window)) {
+                listEl.innerHTML = `<div class="text-rose-400">瀏覽器不支援 speechSynthesis API</div>`;
+                return;
+            }
+
+            const voices = window.speechSynthesis.getVoices() || [];
+            availableVoices = voices;
+
+            if (voices.length === 0) {
+                listEl.innerHTML = `<div class="text-amber-400">未偵測到系統內建語音包（常見於部分 Android 系統未安裝 Google 語音引擎）</div>`;
+                return;
+            }
+
+            listEl.innerHTML = voices.map(v => {
+                const isEn = v.lang.toLowerCase().startsWith('en');
+                return `<div class="${isEn ? 'text-emerald-300' : 'text-slate-400'} truncate">• ${v.name} (${v.lang}) ${v.localService ? '[本機]' : '[雲端]'}</div>`;
+            }).join('');
+        }
+
+        // 開發者除錯：記錄並顯示最近 5 條語音執行紀錄
+        function addDebugLog(message) {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            debugLogs.unshift(`[${timeStr}] ${message}`);
+            if (debugLogs.length > 5) {
+                debugLogs.pop();
+            }
+            if (gameState.debugEnabled) {
+                renderDebugLogs();
+            }
+        }
+
+        function renderDebugLogs() {
+            const logsEl = document.getElementById('debug-logs-list');
+            if (!logsEl) return;
+            if (debugLogs.length === 0) {
+                logsEl.innerHTML = `<div class="text-slate-500">尚無語音播放紀錄...</div>`;
+                return;
+            }
+            logsEl.innerHTML = debugLogs.map(log => `<div class="leading-tight">${log}</div>`).join('');
+        }
+
+        function hardResetAllData() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            location.reload();
+        }
+
+        /**
+         * 8. 拼寫評估檢查邏輯 (保留容許連字號與空格互換的寬鬆設計 + 記錄錯誤次數與音效)
+         */
+        function checkSpelling() {
+            const inputEl = document.getElementById('spell-input');
+            const normalize = (str) => str.trim().toLowerCase().replace(/-/g, ' ').replace(/\s+/g, ' ');
+            
+            const userAnswer = normalize(inputEl.value);
+            const floor = gameState.activeFloor;
+            const wordObj = gameState.words.find(w => w.floor === floor);
+            const targetWord = normalize(wordObj.word);
+
+            if (!userAnswer) {
+                inputEl.classList.add('animate-shake');
+                setTimeout(() => inputEl.classList.remove('animate-shake'), 400);
+                updateMascotFeedback("還沒輸入字母喔，試著拼拼看吧！", "🦉");
+                return;
+            }
+
+            if (userAnswer === targetWord) {
+                // 評估通過！播放合成成功音效並收起手機鍵盤
+                playSuccessChime();
+                inputEl.blur();
+                inputEl.classList.remove('border-rose-400', 'bg-rose-50');
+                inputEl.classList.add('border-emerald-400', 'bg-emerald-50');
+                speakWord(1.0, true);
+                handleFloorSuccess();
+            } else {
+                // 拼寫有錯：播放合成提示音效並累計該樓層的歷史錯誤次數
+                playErrorBoop();
+                gameState.wrongAttempts++;
+                gameState.wrongCounts[floor] = (gameState.wrongCounts[floor] || 0) + 1;
+                saveProgress();
+
+                inputEl.classList.remove('border-emerald-400', 'bg-emerald-50');
+                inputEl.classList.add('border-rose-400', 'bg-rose-50', 'animate-shake');
+                setTimeout(() => inputEl.classList.remove('animate-shake'), 400);
+
+                if (gameState.wrongAttempts === 1) {
+                    updateMascotFeedback("差一點點喔，再試試看吧。也可以點下方回去看一眼串法！", "🐣");
+                } else if (gameState.wrongAttempts === 2) {
+                    updateMascotFeedback("別灰心，可以看提示再拼一次。", "🦉");
+                    showSpellingHint(wordObj.word);
+                } else {
+                    updateMascotFeedback("沒關係，慢慢來！可以點「直接顯示正確串法」對照練習喔。", "🤗");
+                    showSpellingHint(wordObj.word);
+                    document.getElementById('reveal-answer-container').classList.remove('hidden');
+                }
+            }
+        }
+
+        function showSpellingHint(word) {
+            const hintBox = document.getElementById('hint-box');
+            const hintLetters = document.getElementById('hint-letters');
+            const parts = word.split(' ');
+            const maskedParts = parts.map(part => {
+                return part.split('-').map(sub => {
+                    if (sub.length <= 1) return sub.toUpperCase();
+                    return sub[0].toUpperCase() + '_'.repeat(sub.length - 1);
+                }).join('-');
+            });
+            hintLetters.textContent = maskedParts.join('   ');
+            hintBox.classList.remove('hidden');
+        }
+
+        function revealAnswer() {
+            const wordObj = gameState.words.find(w => w.floor === gameState.activeFloor);
+            const hintBox = document.getElementById('hint-box');
+            const hintLetters = document.getElementById('hint-letters');
+            hintLetters.textContent = `正確串法：${wordObj.word}`;
+            hintBox.classList.remove('hidden');
+            updateMascotFeedback(`正確串法是「${wordObj.word}」，照著輸入一次就能通過評估囉！`, "🌟");
+        }
+
+        function updateMascotFeedback(text, emoji) {
+            document.getElementById('mascot-message').textContent = text;
+            if (emoji) {
+                document.getElementById('mascot-avatar').textContent = emoji;
+            }
+        }
+
+        /**
+         * 9. 樓層過關與練習次數累計
+         */
+        function handleFloorSuccess() {
+            const floor = gameState.activeFloor;
+
+            const prevCount = gameState.practiceCounts[floor] || 0;
+            const newCount = prevCount + 1;
+            gameState.practiceCounts[floor] = newCount;
+            saveProgress();
+
+            const practicedFloorsCount = Object.keys(gameState.practiceCounts).filter(k => gameState.practiceCounts[k] > 0).length;
+            const progressPercent = Math.round((practicedFloorsCount / 37) * 100);
+            document.getElementById('progress-bar').style.width = `${Math.max(3, progressPercent)}%`;
+            document.getElementById('floor-badge').textContent = `${floor} 樓 (已練習 ${newCount} 次)`;
+            document.getElementById('floor-badge').className = "text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700";
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: floor === 37 ? 150 : 60,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            const modal = document.getElementById('celebration-modal');
+            const celEmoji = document.getElementById('cel-emoji');
+            const celBadge = document.getElementById('cel-badge');
+            const celTitle = document.getElementById('cel-title');
+            const celDesc = document.getElementById('cel-desc');
+            const nextBtn = document.getElementById('cel-next-btn');
+            const restartBtn = document.getElementById('cel-restart-btn');
+
+            nextBtn.classList.remove('hidden');
+            restartBtn.classList.add('hidden');
+
+            if (floor === 37) {
+                celEmoji.textContent = "🏆";
+                celBadge.textContent = `👑 37 樓頂層達成 · 累計練習 ${newCount} 次`;
+                celTitle.textContent = "恭喜完成 37 樓頂層挑戰！";
+                celDesc.textContent = "太厲害了！你成功掌握了最高樓層的單字！你可以隨時打開地圖選擇任何樓層繼續複習，或回到 1 樓重新開始！";
+                nextBtn.textContent = "🗺️ 查看大樓地圖選層";
+                nextBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                    openMapModal();
+                };
+                restartBtn.classList.remove('hidden');
+            } else if ([5, 10, 20, 30].includes(floor) && prevCount === 0) {
+                const milestoneMessages = {
+                    5: { emoji: "🌟", title: "太棒啦 ✅！完成 5 樓里程碑！", desc: "你已經順利完成第 5 樓的學習與評估啦！學習節奏非常棒，繼續往上爬吧！" },
+                    10: { emoji: "🔥", title: "太棒啦 ✅！完成 10 樓里程碑！", desc: "雙位數樓層達成！你的單字量正在穩定成長，為自己拍拍手！" },
+                    20: { emoji: "🚀", title: "太棒啦 ✅！完成 20 樓里程碑！", desc: "已經到達二十樓的高度了！你的堅持與努力非常令人佩服，繼續加油！" },
+                    30: { emoji: "💎", title: "太棒啦 ✅！完成 30 樓里程碑！", desc: "距離 37 樓頂樓只剩最後 7 層了！勝利就在眼前，衝刺吧！" }
+                };
+                const m = milestoneMessages[floor];
+                celEmoji.textContent = m.emoji;
+                celBadge.textContent = `🎖️ 第 ${floor} 樓里程碑 · 已練習 ${newCount} 次`;
+                celTitle.textContent = m.title;
+                celDesc.textContent = m.desc;
+                nextBtn.textContent = `前往第 ${floor + 1} 樓 🚀`;
+                nextBtn.onclick = () => nextFloor();
+            } else {
+                celEmoji.textContent = "✅";
+                celBadge.textContent = `第 ${floor} 樓完成 · 累計練習 ${newCount} 次`;
+                celTitle.textContent = "太棒啦 ✅！評估通過！";
+                const wordObj = gameState.words.find(w => w.floor === floor);
+                celDesc.textContent = `你已經成功掌握了「${wordObj.word} (${wordObj.meaning})」！準備好前往下一層樓了嗎？`;
+                nextBtn.textContent = `前往第 ${floor + 1} 樓 🚀`;
+                nextBtn.onclick = () => nextFloor();
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function nextFloor() {
+            stopAllAudio();
+            document.getElementById('celebration-modal').classList.add('hidden');
+            if (gameState.activeFloor < 37) {
+                renderFloor(gameState.activeFloor + 1);
+            } else {
+                renderFloor(37);
+            }
+        }
+
+        /**
+         * 10. 大樓地圖與重點複習篩選器 (全部 / 未練習 / 最常拼錯)
+         */
+        function openMapModal() {
+            renderMapList();
+            document.getElementById('map-modal').classList.remove('hidden');
+        }
+
+        function closeMapModal() {
+            document.getElementById('map-modal').classList.add('hidden');
+        }
+
+        function setMapFilter(filterType) {
+            gameState.mapFilter = filterType;
+            renderMapList();
+        }
+
+        function renderMapList() {
+            // 計算各篩選條件的樓層數量
+            let unpracticedCount = 0;
+            let weakCount = 0;
+            for (let f = 1; f <= 37; f++) {
+                if ((gameState.practiceCounts[f] || 0) === 0) unpracticedCount++;
+                if ((gameState.wrongCounts[f] || 0) >= 2) weakCount++;
+            }
+
+            // 更新篩選按鈕文字與樣式
+            const btnAll = document.getElementById('filter-btn-all');
+            const btnUnpracticed = document.getElementById('filter-btn-unpracticed');
+            const btnWeak = document.getElementById('filter-btn-weak');
+
+            btnAll.textContent = `全部樓層 (37)`;
+            btnUnpracticed.textContent = `未練習 (${unpracticedCount})`;
+            btnWeak.textContent = `⚠️ 最常拼錯 (${weakCount})`;
+
+            const activeFilterClass = "px-3 py-1.5 rounded-xl font-black text-xs transition-all shrink-0 bg-sky-500 text-white shadow-sm";
+            const activeWeakClass = "px-3 py-1.5 rounded-xl font-black text-xs transition-all shrink-0 bg-rose-500 text-white shadow-sm";
+            const inactiveFilterClass = "px-3 py-1.5 rounded-xl font-black text-xs transition-all shrink-0 bg-white text-slate-600 border border-slate-200 hover:border-slate-300";
+
+            btnAll.className = gameState.mapFilter === 'all' ? activeFilterClass : inactiveFilterClass;
+            btnUnpracticed.className = gameState.mapFilter === 'unpracticed' ? activeFilterClass : inactiveFilterClass;
+            btnWeak.className = gameState.mapFilter === 'weak' ? activeWeakClass : inactiveFilterClass;
+
+            const container = document.getElementById('floor-list-container');
+            container.innerHTML = '';
+            let renderedItems = 0;
+
+            for (let f = 37; f >= 1; f--) {
+                const count = gameState.practiceCounts[f] || 0;
+                const wrong = gameState.wrongCounts[f] || 0;
+
+                // 套用篩選條件
+                if (gameState.mapFilter === 'unpracticed' && count > 0) continue;
+                if (gameState.mapFilter === 'weak' && wrong < 2) continue;
+
+                renderedItems++;
+                const wordObj = gameState.words.find(w => w.floor === f);
+                const isCurrent = (f === gameState.activeFloor);
+                const isMilestone = [5, 10, 20, 30, 37].includes(f);
+
+                const item = document.createElement('div');
+                item.className = `flex items-center justify-between p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                    isCurrent 
+                        ? 'bg-sky-50 border-sky-400 shadow-sm' 
+                        : wrong >= 2
+                            ? 'bg-rose-50/40 border-rose-200 hover:border-rose-400'
+                            : count > 0 
+                                ? 'bg-white border-emerald-200 hover:border-emerald-400' 
+                                : 'bg-white border-slate-200 hover:border-sky-300'
+                }`;
+
+                item.onclick = () => {
+                    closeMapModal();
+                    renderFloor(f);
+                };
+
+                const milestoneTag = isMilestone 
+                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 ml-1">${f === 37 ? '👑 頂樓' : '⭐ 里程碑'}</span>` 
+                    : '';
+
+                const currentTag = isCurrent 
+                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-500 text-white ml-1">目前</span>` 
+                    : '';
+
+                // 右側徽章區 (練習次數 + 易錯警告徽章)
+                const practiceBadge = count > 0
+                    ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 border border-emerald-200">練習 ${count} 次</span>`
+                    : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-400">未練習</span>`;
+
+                const weakBadge = wrong >= 2
+                    ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 border border-rose-300">⚠️ 易錯 (錯 ${wrong} 次)</span>`
+                    : '';
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0 pr-2">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                            isCurrent ? 'bg-sky-500 text-white' : count > 0 ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'
+                        }">
+                            ${f}F
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center flex-wrap">
+                                <span class="font-black text-slate-800 text-sm sm:text-base truncate">
+                                    ${wordObj.word}
+                                </span>
+                                ${milestoneTag}
+                                ${currentTag}
+                            </div>
+                            <p class="text-xs font-bold text-slate-500 truncate">
+                                ${wordObj.meaning}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        ${practiceBadge}
+                        ${weakBadge}
+                    </div>
+                `;
+
+                container.appendChild(item);
+            }
+
+            if (renderedItems === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <div class="text-4xl mb-2">🎉</div>
+                        <p class="font-black text-sm text-slate-600">太棒了！目前沒有符合此篩選條件的樓層</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 重置學習數據確認
+        function confirmResetProgress() {
+            document.getElementById('dialog-title').textContent = "確定要重置學習數據嗎？";
+            document.getElementById('dialog-desc').textContent = "這將會清除所有樓層的練習次數與拼錯統計，並回到 1 樓重新開始喔。";
+            document.getElementById('dialog-confirm-btn').onclick = () => {
+                closeCustomDialog();
+                closeMapModal();
+                resetGameProgress();
+            };
+            document.getElementById('custom-dialog').classList.remove('hidden');
+        }
+
+        function closeCustomDialog() {
+            document.getElementById('custom-dialog').classList.add('hidden');
+        }
+
+        function resetGameProgress() {
+            document.getElementById('celebration-modal').classList.add('hidden');
+            gameState.activeFloor = 1;
+            gameState.practiceCounts = {};
+            gameState.wrongCounts = {};
+            saveProgress();
+            renderFloor(1);
+        }
+
+        window.onload = function() {
+            initGame();
+        };
+    </script>
+</body>
+</html>
